@@ -104,6 +104,11 @@ public static class GrubConfigGenerator
                     # SystemRescue (archiso-based); boots directly from the loop-mounted ISO
                     linux (loop)/sysresccd/boot/x86_64/vmlinuz archisobasedir=sysresccd img_loop=$isofile earlymodules=loop
                     initrd (loop)/sysresccd/boot/x86_64/sysresccd.img
+                elif [ -f (loop)/boot/grub/loopback.cfg ]; then
+                    # The ISO ships its own GRUB loopback config (the author's blessed loop-boot method)
+                    set iso_path="$isofile"
+                    export iso_path
+                    configfile (loop)/boot/grub/loopback.cfg
                 elif [ "$grub_platform" = "efi" -a -f (loop)/efi/boot/bootx64.efi ]; then
                     # Generic UEFI fallback: chainload the ISO's own 64-bit boot manager
                     chainloader (loop)/efi/boot/bootx64.efi

@@ -364,6 +364,9 @@ public class DynamicGrubConfigTests
         // Generic UEFI fallback: chainload the ISO's own EFI boot manager
         Assert.Contains("chainloader (loop)/efi/boot/bootx64.efi", cfg);
         Assert.Contains("chainloader (loop)/efi/boot/bootia32.efi", cfg);
+        // ISO's own loopback.cfg (Kaspersky, Debian, Kali, …)
+        Assert.Contains("[ -f (loop)/boot/grub/loopback.cfg ]", cfg);
+        Assert.Contains("configfile (loop)/boot/grub/loopback.cfg", cfg);
         // Generic BIOS fallback: Syslinux memdisk
         Assert.Contains("linux16 ($root)/memdisk iso raw", cfg);
         Assert.Contains("initrd16 ($isopart)$isofile", cfg);
