@@ -65,8 +65,9 @@ public class WindowsHookTests
     {
         var cfg = GrubConfigGenerator.GenerateDynamic();
         Assert.Contains("save_env -f ($isopart)/MultiBoot/grubenv mb_iso", cfg);
-        // Found in QEMU: \efi\boot\bootx64.efi on Microsoft ISOs is the "Press any key" CD stub, never bootmgfw
-        Assert.DoesNotContain("efi/boot/bootx64.efi", cfg);
+        // Found in QEMU: \efi\boot\bootx64.efi on Microsoft ISOs is the "Press any key" CD stub, never bootmgfw.
+        // (The generic non-Windows fallback may chainload it, but it must never be handed to wimboot as bootmgfw.)
+        Assert.DoesNotContain("newc:bootmgfw.efi:(loop)/efi/boot/bootx64.efi", cfg);
         Assert.Contains("initrd newc:bcd:(loop)/efi/microsoft/boot/bcd", cfg); // wimboot extracts bootmgfw.efi from boot.wim
         Assert.Equal(3, CountOf(cfg, "newc:winpeshl.ini:($root)/winpe/winpeshl.ini newc:mbsetup.cmd:($root)/winpe/mbsetup.cmd newc:mbmount.exe:($root)/winpe/mbmount.exe newc:mbmount32.exe:($root)/winpe/mbmount32.exe")); // EFI + BIOS
     }

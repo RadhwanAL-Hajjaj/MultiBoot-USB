@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-11-27T19:33:52.144Z",
+        "reason": "Claude: .skip is an off-screen skip link (background var(--ink) + color #fff); high contrast when focused, scanner cannot evaluate focused state"
+      }
+    ]
+  }
+}

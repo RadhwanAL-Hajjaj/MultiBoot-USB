@@ -23,6 +23,7 @@ param(
     [string]$ShimDir,
     # Output of tools/wimboot/build.sh (WSL or CI): patched wimboot (LoadFile2 initrd for GRUB 2.12 UEFI) + WinPE mbmount.exe
     [string]$NativeDir = (Join-Path $PSScriptRoot "..\.downloads\native-build"),
+    [string]$Memdisk = (Join-Path $PSScriptRoot "..\.downloads\syslinux\syslinux-6.03\bios\memdisk\memdisk"),
     # Module folders that override $GrubDir\<platform>. The official grub-2.12-for-windows x86_64-efi modules are
     # broken (they import `_stack_chk_guard`, which the kernel does not export), so x86_64-efi comes from Debian.
     [string]$X64EfiModules,
@@ -77,6 +78,15 @@ if ($Download) {
         }
         Set-Variable -Name $pkg.Var -Value $mods
     }
+
+    # Syslinux memdisk — BIOS generic ISO boot (loads a whole ISO into memory)
+    $sysl = Join-Path $dl "syslinux\syslinux-6.03.tar.xz"
+    New-Item -ItemType Directory -Force (Split-Path $sysl) | Out-Null
+    Get-Pinned $sysl @("https://mirrors.edge.kernel.org/pub/linux/utils/boot/syslinux/syslinux-6.03.tar.xz",
+                       "https://www.zytor.com/pub/syslinux/syslinux-6.03.tar.xz") "26D3986D2BEA109D5DC0E4F8C4822A459276CF021125E8C9F23C3CCA5D8C850E"
+    $Memdisk = Join-Path $dl "syslinux\syslinux-6.03\bios\memdisk\memdisk"
+    if (-not (Test-Path $Memdisk)) { tar -xf $sysl -C (Split-Path $sysl) "syslinux-6.03/bios/memdisk/memdisk" }
+    if ((Get-FileHash $Memdisk -Algorithm SHA256).Hash -ne "3F6CD656B8A14109CD3F906FEE2DD2E75418F983A5E1BFDB64F44F7765588CBB") { throw "memdisk SHA-256 mismatch" }
 }if (-not $GrubDir -or -not (Test-Path (Join-Path $GrubDir "grub-mkimage.exe"))) { throw "-GrubDir must point at the extracted grub-*-for-windows folder (grub-mkimage.exe not found)" }
 
 $mkimage = Join-Path $GrubDir "grub-mkimage.exe"
@@ -140,6 +150,10 @@ foreach ($h in "mbmount.exe", "mbmount32.exe") {
     if (Test-Path (Join-Path $NativeDir $h)) { Copy-Item (Join-Path $NativeDir $h) $winpe; Write-Host "  winpe/$h copied" }
     else { Write-Warning "winpe/$h missing: Windows Setup will not find install.wim (run tools/wimboot/build.sh)" }
 }
+
+if ($Memdisk -and (Test-Path $Memdisk)) {
+    Copy-Item $Memdisk (Join-Path $esp "memdisk"); Write-Host "  memdisk copied (BIOS generic ISO boot)"
+} else { Write-Warning "memdisk missing: Utilities/Antivirus ISOs with no recognised layout will not boot on BIOS" }
 
 $grubVer = (& $mkimage --version) -replace '.*\(GRUB\)\s*', ''
 "$BundleVersion grub-$grubVer" | Set-Content -NoNewline (Join-Path $OutDir "VERSION")

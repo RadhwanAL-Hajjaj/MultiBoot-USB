@@ -355,6 +355,21 @@ public class DynamicGrubConfigTests
     }
 
     [Fact]
+    public void SystemRescue_and_generic_fallback_are_emitted()
+    {
+        var cfg = GrubConfigGenerator.GenerateDynamic();
+        // SystemRescue (password reset: chntpw + Linux chroot) — archiso img_loop boot
+        Assert.Contains("[ -d (loop)/sysresccd ]", cfg);
+        Assert.Contains("archisobasedir=sysresccd img_loop=$isofile", cfg);
+        // Generic UEFI fallback: chainload the ISO's own EFI boot manager
+        Assert.Contains("chainloader (loop)/efi/boot/bootx64.efi", cfg);
+        Assert.Contains("chainloader (loop)/efi/boot/bootia32.efi", cfg);
+        // Generic BIOS fallback: Syslinux memdisk
+        Assert.Contains("linux16 ($root)/memdisk iso raw", cfg);
+        Assert.Contains("initrd16 ($isopart)$isofile", cfg);
+    }
+
+    [Fact]
     public void Rejects_unsafe_folder_names() =>
         Assert.Throws<ArgumentException>(() => GrubConfigGenerator.GenerateDynamic(folders: ["ok", "bad folder"]));
 }

@@ -100,9 +100,23 @@ public static class GrubConfigGenerator
                     probe --set=isolabel --label (loop)
                     linux (loop)/images/pxeboot/vmlinuz root=live:CDLABEL=$isolabel rd.live.image iso-scan/filename=$isofile quiet
                     initrd (loop)/images/pxeboot/initrd.img
+                elif [ -d (loop)/sysresccd ]; then
+                    # SystemRescue (archiso-based); boots directly from the loop-mounted ISO
+                    linux (loop)/sysresccd/boot/x86_64/vmlinuz archisobasedir=sysresccd img_loop=$isofile earlymodules=loop
+                    initrd (loop)/sysresccd/boot/x86_64/sysresccd.img
+                elif [ "$grub_platform" = "efi" -a -f (loop)/efi/boot/bootx64.efi ]; then
+                    # Generic UEFI fallback: chainload the ISO's own 64-bit boot manager
+                    chainloader (loop)/efi/boot/bootx64.efi
+                elif [ "$grub_platform" = "efi" -a -f (loop)/efi/boot/bootia32.efi ]; then
+                    chainloader (loop)/efi/boot/bootia32.efi
+                elif [ "$grub_platform" = "pc" -a -f ($root)/memdisk ]; then
+                    # Generic BIOS fallback: load the whole ISO into memory (needs RAM >= the ISO size)
+                    linux16 ($root)/memdisk iso raw
+                    initrd16 ($isopart)$isofile
                 else
                     echo "MultiBoot: don't know how to boot $isofile"
-                    sleep 5
+                    echo "No recognised layout; no (loop)/efi/boot/bootx64.efi to chainload on UEFI, or memdisk missing on BIOS."
+                    sleep 8
                 fi
             }
 

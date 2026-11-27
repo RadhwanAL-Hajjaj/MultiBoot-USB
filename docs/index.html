@@ -130,6 +130,13 @@
         <p>Rufus writes one ISO per stick. Ventoy holds many ISOs, with Windows options set through JSON plugin files.
           MultiBoot USB holds many ISOs and lets you set Windows options per ISO in a regular Windows app. Use whichever fits you best.</p>
       </details>
+      <details>
+        <summary>Can I boot rescue and utility tools (password reset, antivirus)?</summary>
+        <p>Yes. Put their ISOs in the <em>Utilities</em> or <em>Antivirus</em> folder. SystemRescue (includes chntpw for
+          Windows passwords and tools to reset a Linux password) boots directly. Other tool ISOs boot through a generic
+          fallback: on UEFI the menu chainloads the ISO's own boot loader, and on BIOS it loads the whole ISO into memory.
+          A few unusual images may still not boot — please open an issue if you hit one.</p>
+      </details>
     </section>
   </main>
 
