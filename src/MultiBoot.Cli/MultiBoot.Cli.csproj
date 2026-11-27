@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>multiboot-cli</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\..\bootfiles\**\*" Link="bootfiles\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MultiBoot.Core\MultiBoot.Core.csproj" />
+  </ItemGroup>
+</Project>

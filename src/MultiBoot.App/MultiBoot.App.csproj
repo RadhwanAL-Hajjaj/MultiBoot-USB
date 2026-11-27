@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>MultiBoot</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Bootloader bundle produced by tools/build-bootfiles.ps1 -->
+    <None Include="..\..\bootfiles\**\*" Link="bootfiles\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MultiBoot.Core\MultiBoot.Core.csproj" />
+  </ItemGroup>
+</Project>

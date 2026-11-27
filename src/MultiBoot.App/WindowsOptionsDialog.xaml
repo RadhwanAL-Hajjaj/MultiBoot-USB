@@ -1,0 +1,42 @@
+<Window x:Class="MultiBoot.App.WindowsOptionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Windows setup options" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock x:Name="IsoNameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+        <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,0,0,12"
+                   Text="Applied with an answer file stored next to the ISO on the USB drive. The ISO itself is not modified."/>
+
+        <CheckBox x:Name="BypassChecks" Margin="0,0,0,6"
+                  Content="Remove requirement for TPM 2.0, Secure Boot, 4 GB+ RAM and a supported CPU"/>
+        <CheckBox x:Name="BypassOnline" Margin="0,0,0,6"
+                  Content="Remove requirement for a Microsoft account and internet connection"/>
+
+        <CheckBox x:Name="CreateLocal" Margin="0,0,0,4" Content="Create a local administrator account named:"/>
+        <TextBox x:Name="LocalName" Margin="22,0,0,2" IsEnabled="{Binding IsChecked, ElementName=CreateLocal}"/>
+        <TextBlock x:Name="LocalNameError" Margin="22,0,0,4" Foreground="Firebrick" TextWrapping="Wrap"/>
+        <TextBlock Margin="22,0,0,8" Foreground="Gray" TextWrapping="Wrap"
+                   Text="No password is stored on the drive: the account starts without one and Windows asks you to set it at first sign-in."/>
+
+        <CheckBox x:Name="Privacy" Margin="0,0,0,6" Content="Skip the privacy questions (send only required diagnostic data)"/>
+
+        <CheckBox x:Name="SetRegion" Margin="0,4,0,4" Content="Set language and region"/>
+        <Grid Margin="22,0,0,8" IsEnabled="{Binding IsChecked, ElementName=SetRegion}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Locale:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="LocaleBox" Grid.Column="1" IsEditable="True" Margin="0,2"/>
+            <TextBlock Grid.Row="1" Text="Keyboard:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="KeyboardBox" Grid.Row="1" Grid.Column="1" IsEditable="True" Margin="0,2"/>
+            <TextBlock Grid.Row="2" Text="Time zone:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="TimeZoneBox" Grid.Row="2" Grid.Column="1" Margin="0,2" DisplayMemberPath="DisplayName"/>
+        </Grid>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Clear all" Width="80" Margin="0,0,8,0" Click="Clear_Click"/>
+            <Button Content="OK" Width="80" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click"/>
+            <Button Content="Cancel" Width="80" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
