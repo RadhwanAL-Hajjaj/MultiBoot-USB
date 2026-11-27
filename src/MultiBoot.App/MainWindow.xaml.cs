@@ -43,7 +43,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         IsoList.ItemsSource = _isos;
-        Loaded += (_, _) => { LoadBundle(); RefreshDrives(); };
+        Loaded += async (_, _) =>
+        {
+            LoadBundle();
+            RefreshDrives();
+            // "Open with" / command line: MultiBoot.exe a.iso b.iso → preload them into the queue
+            var files = Environment.GetCommandLineArgs().Skip(1).Where(File.Exists).ToList();
+            if (files.Count > 0) await AddFilesAsync(files);
+        };
     }
 
     private void Log(string line) => Dispatcher.Invoke(() =>

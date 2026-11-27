@@ -17,6 +17,12 @@ in the menu, then the ISO. **Secure Boot must be off** (bootloaders are not sign
 
 **Erasing:** *Create USB* erases the whole stick. *Update bootloader only* keeps your ISOs.
 
+**Privacy:** this program will not transfer any information to other networked systems unless specifically requested
+by the user or the person installing or operating it — no telemetry, update checks or accounts.
+**Code signing:** see [CODE_SIGNING.md](CODE_SIGNING.md) (free signing by SignPath.io / SignPath Foundation, pending approval).
+
+Website: https://radhwanal-hajjaj.github.io/MultiBoot-USB/
+
 ## Build a release
 
 ```powershell
@@ -189,6 +195,10 @@ Real-hardware bugs found and fixed:
   Now the first and last MiB are zeroed (as Rufus does) between delete-layout and create-disk; a VHD matrix
   (fresh, MBR→MBR, MBR→GPT, GPT→GPT, GPT→MBR) passes.
 - Volume locker skips volumes that vanish mid-run; IOCTL errors carry the Win32 code and message.
+
+Known issue (found on the physical stick): after re-plugging an **MBR** stick, Windows may assign a drive letter to the
+hidden boot partition again (the letter removal does not persist across replugs on real USB hardware). Harmless, but the
+boot partition shows up in Explorer. GPT sticks are not affected.
 
 Still open for Windows ISOs: Secure Boot (wimboot/GRUB unsigned), ARM64 WinPE helper (needs an aarch64 mingw
 toolchain), Windows 7 (no native ISO attach in its WinPE), and testing on a physical USB stick.

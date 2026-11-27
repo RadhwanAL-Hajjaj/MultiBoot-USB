@@ -18,3 +18,7 @@ bootfiles/
 *.vhd
 *.vhdx
 *.raw
+
+# local-only drafts
+launch-kit/
+.claude/

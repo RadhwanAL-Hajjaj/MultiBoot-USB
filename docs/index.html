@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MultiBoot USB — many Windows and Linux installers on one USB stick</title>
+  <meta name="description" content="Free, open-source Windows app that puts several unmodified Windows and Linux ISOs on one USB stick, with a boot menu for BIOS and UEFI PCs and per-ISO Windows setup options.">
+  <meta property="og:title" content="MultiBoot USB">
+  <meta property="og:description" content="Many Windows and Linux installers on one USB stick. Free and open source.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://radhwanal-hajjaj.github.io/MultiBoot-USB/">
+  <meta property="og:image" content="https://radhwanal-hajjaj.github.io/MultiBoot-USB/img/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site">
+    <a class="brand" href="./" aria-label="MultiBoot USB home">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="brand-mark"><path d="M7 2h10v5h2v15H5V7h2zm2 2v3h6V4zm0 1h2v1H9zm4 0h2v1h-2z"/></svg>
+      MultiBoot USB
+    </a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">One USB stick.<br>Every installer you need.</h1>
+        <p class="lede">MultiBoot USB is a free Windows app that puts several unmodified Windows and Linux ISOs on one stick.
+          Plug it into any PC, pick a system from the boot menu, install.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/releases/latest">Download for Windows</a>
+          <a class="btn" href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB">View source</a>
+        </div>
+        <p class="fine">Version 1.0.0 &middot; Windows 10 1809+ and 11, x64 &middot; GPL-3.0, no ads, no telemetry</p>
+      </div>
+
+      <figure class="console-wrap">
+        <div class="console" id="console" role="application" aria-label="Interactive preview of the MultiBoot boot menu. Use arrow keys and Enter." tabindex="0">
+          <div class="console-title">GNU GRUB &nbsp;version 2.12</div>
+          <ul class="menu" id="menu" role="listbox" aria-label="Boot menu"></ul>
+          <p class="console-help" id="console-help">Use the &uarr; and &darr; keys to select. Enter opens or boots, Esc goes back.</p>
+          <p class="console-status" id="console-status" aria-live="polite"></p>
+        </div>
+        <figcaption>This is the menu you get when you boot the stick. Try it: click it, then use the arrow keys.</figcaption>
+      </figure>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Pick your USB drive</h3>
+          <p>Only USB drives are listed. Your internal disks are never offered, so you can't erase the wrong one.</p>
+        </li>
+        <li>
+          <h3>Drop in your ISOs</h3>
+          <p>Drag Windows and Linux ISOs into the window. Each one is recognised and filed under Windows, Linux or Utilities.</p>
+        </li>
+        <li>
+          <h3>Create, then boot</h3>
+          <p>Click <em>Create USB</em>. Copies are checked with SHA-256. Boot any PC from the stick and choose a system.</p>
+        </li>
+      </ol>
+      <figure class="shot">
+        <img src="img/app.png" alt="The MultiBoot USB window with a USB drive selected and four ISOs in the queue: Windows 11, Windows Server 2025, Arch Linux and Debian." width="1234" height="928" loading="lazy">
+      </figure>
+    </section>
+
+    <section id="features" class="features" aria-labelledby="features-title">
+      <h2 id="features-title">What it does</h2>
+      <dl class="feature-list">
+        <div><dt>Many Windows ISOs on one stick</dt>
+          <dd>Windows 10, 11 and Server ISOs sit side by side. When you pick one, its own installer files are used, untouched.</dd></div>
+        <div><dt>Windows setup options per ISO</dt>
+          <dd>Skip the TPM 2.0, Secure Boot and CPU checks, set up without a Microsoft account, create a local account,
+            preset language and time zone. Chosen in the app, with no config files. The ISO itself is never modified.</dd></div>
+        <div><dt>Linux live systems</dt>
+          <dd>Ubuntu, Linux Mint, Debian, Kali, Fedora, Arch and openSUSE boot straight from the ISO.</dd></div>
+        <div><dt>Old and new PCs</dt>
+          <dd>Works on legacy BIOS and UEFI machines. Files over 4 GB are fine (exFAT or NTFS).</dd></div>
+        <div><dt>Keeps your ISOs when updating</dt>
+          <dd><em>Update bootloader only</em> refreshes the boot menu without erasing anything on the stick.</dd></div>
+        <div><dt>Open source</dt>
+          <dd>GPL-3.0. Built on GRUB 2 and wimboot. No ads, no tracking, no account.</dd></div>
+      </dl>
+    </section>
+
+    <section class="before" aria-labelledby="before-title">
+      <h2 id="before-title">Before you start</h2>
+      <ul class="notes">
+        <li><strong>Creating a stick erases it.</strong> Copy anything you need off it first.</li>
+        <li><strong>Turn Secure Boot off</strong> in the PC's firmware settings to boot the stick. Signed bootloaders are planned.</li>
+        <li><strong>Windows may warn about the installer</strong> because it is not code-signed yet. Choose <em>More info</em>, then <em>Run anyway</em>.
+          You can check the download against <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/releases/latest">SHA256SUMS.txt</a>.</li>
+        <li><strong>The app asks for administrator rights</strong> because it writes directly to the USB drive.</li>
+      </ul>
+    </section>
+
+    <section id="faq" class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details>
+        <summary>Can I add more ISOs later?</summary>
+        <p>Yes. The boot menu looks for ISOs every time it starts, so copying an ISO into the stick's <em>Windows</em>, <em>Linux</em>
+          or <em>Utilities</em> folder is enough. A button for this inside the app is planned.</p>
+      </details>
+      <details>
+        <summary>Does it change my ISO files?</summary>
+        <p>No. ISOs are copied as they are and checked with SHA-256. Windows setup options are kept in a separate small file next to each ISO.</p>
+      </details>
+      <details>
+        <summary>Which systems has it been tested with?</summary>
+        <p>Arch Linux and Debian live boot to a desktop shell on BIOS and UEFI. Windows Server 2025 Setup was tested on BIOS and UEFI,
+          including the setup options. Results for other ISOs are welcome as GitHub issues.</p>
+      </details>
+      <details>
+        <summary>What about Windows 7 or ARM64 Windows?</summary>
+        <p>Not supported yet. Windows 8 and newer (x64 and 32-bit) are.</p>
+      </details>
+      <details>
+        <summary>How is this different from Ventoy or Rufus?</summary>
+        <p>Rufus writes one ISO per stick. Ventoy holds many ISOs, with Windows options set through JSON plugin files.
+          MultiBoot USB holds many ISOs and lets you set Windows options per ISO in a regular Windows app. Use whichever fits you best.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site">
+    <p>MultiBoot USB is free software under the <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/blob/main/LICENSE">GPL-3.0</a>.
+      It includes GRUB and a modified wimboot; see the <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/blob/main/THIRD-PARTY-NOTICES.md">third-party notices</a>.</p>
+    <p>Privacy: MultiBoot USB sends nothing anywhere. No telemetry, no update checks, no accounts. This website loads no trackers or third-party resources.</p>
+    <p><a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/issues">Report a problem</a> &middot;
+      <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/blob/main/CODE_SIGNING.md">Code signing policy</a> &middot;
+      <a href="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/releases">All releases</a></p>
+  </footer>
+
+  <script src="menu.js" defer></script>
+</body>
+</html>
