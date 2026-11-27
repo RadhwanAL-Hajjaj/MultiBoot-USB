@@ -4,7 +4,7 @@
 set -eu
 TARBALL="$1"
 REPO="$2"
-WORK=/root/mb-build
+WORK="${WORK:-$HOME/mb-build}"
 rm -rf "$WORK"; mkdir -p "$WORK"
 tar -xzf "$TARBALL" -C "$WORK"
 SRC="$WORK/wimboot-2.9.0/src"

@@ -21,10 +21,10 @@ param(
     [string]$GrubDir,
     [string]$Wimboot,
     [string]$ShimDir,
+    # Output of tools/wimboot/build.sh (WSL or CI): patched wimboot (LoadFile2 initrd for GRUB 2.12 UEFI) + WinPE mbmount.exe
+    [string]$NativeDir = (Join-Path $PSScriptRoot "..\.downloads\native-build"),
     # Module folders that override $GrubDir\<platform>. The official grub-2.12-for-windows x86_64-efi modules are
     # broken (they import `_stack_chk_guard`, which the kernel does not export), so x86_64-efi comes from Debian.
-    # Output of tools/wimboot/build.sh (WSL): patched wimboot (LoadFile2 initrd for GRUB 2.12 UEFI) + WinPE mbmount.exe
-    [string]$NativeDir = (Join-Path $PSScriptRoot "..\.downloads\native-build"),
     [string]$X64EfiModules,
     [string]$Arm64EfiModules,
     [string]$OutDir = (Join-Path $PSScriptRoot "..\bootfiles"),
@@ -33,23 +33,43 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
+# Every downloaded input is pinned by SHA-256 (the exact files that were boot-tested). Debian removes superseded
+# packages from its pool, so .debs fall back to snapshot.debian.org's permanent content-addressed archive (by SHA-1).
+function Get-Pinned([string]$File, [string[]]$Urls, [string]$Sha256) {
+    if (Test-Path $File) {
+        if ((Get-FileHash $File -Algorithm SHA256).Hash -eq $Sha256) { return }
+        Remove-Item $File -Force
+    }
+    foreach ($u in $Urls) {
+        try { Invoke-WebRequest $u -OutFile $File -UseBasicParsing; break }
+        catch { Write-Warning "download failed: $u ($($_.Exception.Message))" }
+    }
+    if (-not (Test-Path $File)) { throw "could not download $(Split-Path $File -Leaf)" }
+    $h = (Get-FileHash $File -Algorithm SHA256).Hash
+    if ($h -ne $Sha256) { Remove-Item $File -Force; throw "SHA-256 mismatch for $(Split-Path $File -Leaf): got $h, expected $Sha256" }
+    Write-Host "  verified $(Split-Path $File -Leaf)"
+}
+
 if ($Download) {
     $dl = Join-Path $PSScriptRoot "..\.downloads"
     New-Item -ItemType Directory -Force $dl | Out-Null
     $zip = Join-Path $dl "grub-2.12-for-windows.zip"
-    if (-not (Test-Path $zip)) { Invoke-WebRequest "https://ftp.gnu.org/gnu/grub/grub-2.12-for-windows.zip" -OutFile $zip }
+    Get-Pinned $zip @("https://ftp.gnu.org/gnu/grub/grub-2.12-for-windows.zip", "https://ftpmirror.gnu.org/grub/grub-2.12-for-windows.zip") "E98BF808FCB6836A7E50D0F9483900116B28C46C0B9743CC956E314A7FDEA9BD"
     $GrubDir = Join-Path $dl "grub-2.12-for-windows"
     if (-not (Test-Path $GrubDir)) { Expand-Archive $zip -DestinationPath $dl -Force }
+    # Stock wimboot 2.9.0 — only used if the patched build in $NativeDir is missing (BIOS only then)
     $Wimboot = Join-Path $dl "wimboot"
-    if (-not (Test-Path $Wimboot)) { Invoke-WebRequest "https://github.com/ipxe/wimboot/releases/latest/download/wimboot" -OutFile $Wimboot }
+    Get-Pinned $Wimboot @("https://github.com/ipxe/wimboot/releases/download/v2.9.0/wimboot") "5F067CCDC4D084D5BF77B6C853BD0F8402DFC2B4CD1B103D358993AE97FAE8E3"
 
     # Debian GRUB 2.12 EFI module packages (.deb = ar archive; Windows tar/bsdtar reads ar and tar.xz)
-    $deb = Join-Path $dl "debian"
-    foreach ($pkg in @(@{ Name = "grub-efi-amd64-bin_2.12-9+deb13u4_amd64.deb"; Platform = "x86_64-efi"; Var = "X64EfiModules" },
-                       @{ Name = "grub-efi-arm64-bin_2.12-9+deb13u4_arm64.deb"; Platform = "arm64-efi";  Var = "Arm64EfiModules" })) {
+    $deb = Join-Path $dl "debian"; New-Item -ItemType Directory -Force $deb | Out-Null
+    foreach ($pkg in @(@{ Name = "grub-efi-amd64-bin_2.12-9+deb13u4_amd64.deb"; Platform = "x86_64-efi"; Var = "X64EfiModules";
+                          Sha256 = "6C8FC627B5F0886FD785D623BB9A3494BFA44365CFC7186E135601634ADA39F4"; Sha1 = "9ca1329ce3c2d6a276311d695568384adedef085" },
+                       @{ Name = "grub-efi-arm64-bin_2.12-9+deb13u4_arm64.deb"; Platform = "arm64-efi";  Var = "Arm64EfiModules";
+                          Sha256 = "D2E8AE88EA1ABF550DACAB4747AB88D8C1A91B9AFBD5D234EE76E664CB5D2E86"; Sha1 = "d8d772452c532a2cf934cf44051fef669408b8d1" })) {
         $dir = Join-Path $deb ($pkg.Name.Split("_")[0]); $file = Join-Path $deb $pkg.Name
         New-Item -ItemType Directory -Force $dir | Out-Null
-        if (-not (Test-Path $file)) { Invoke-WebRequest "https://deb.debian.org/debian/pool/main/g/grub2/$($pkg.Name)" -OutFile $file -UseBasicParsing }
+        Get-Pinned $file @("https://deb.debian.org/debian/pool/main/g/grub2/$($pkg.Name)", "https://snapshot.debian.org/file/$($pkg.Sha1)") $pkg.Sha256
         $mods = Join-Path $dir "usr\lib\grub\$($pkg.Platform)"
         if (-not (Test-Path $mods)) {
             tar -xf $file -C $dir
@@ -57,8 +77,7 @@ if ($Download) {
         }
         Set-Variable -Name $pkg.Var -Value $mods
     }
-}
-if (-not $GrubDir -or -not (Test-Path (Join-Path $GrubDir "grub-mkimage.exe"))) { throw "-GrubDir must point at the extracted grub-*-for-windows folder (grub-mkimage.exe not found)" }
+}if (-not $GrubDir -or -not (Test-Path (Join-Path $GrubDir "grub-mkimage.exe"))) { throw "-GrubDir must point at the extracted grub-*-for-windows folder (grub-mkimage.exe not found)" }
 
 $mkimage = Join-Path $GrubDir "grub-mkimage.exe"
 $OutDir = [IO.Path]::GetFullPath($OutDir)

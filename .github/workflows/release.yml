@@ -1,0 +1,154 @@
+name: Release
+
+# Tag push (v1.2.3): build everything, optionally sign with SignPath, and create a DRAFT GitHub release to review.
+# Manual run: same build, files uploaded as a workflow artifact only (no release) — use it to test the pipeline.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build, e.g. 1.1.0 (manual runs do not create a release)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Patched wimboot + WinPE helper (Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends build-essential python3 \
+            gcc-mingw-w64-x86-64 gcc-mingw-w64-i686 binutils-mingw-w64
+      - name: Download wimboot 2.9.0 source (pinned)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/wimboot-2.9.0.tar.gz" https://github.com/ipxe/wimboot/archive/refs/tags/v2.9.0.tar.gz
+          echo "3b83be6d55cf49a4a997189dbbb048024c5232b0d7f8a45fc864b290dc04a4e5  $RUNNER_TEMP/wimboot-2.9.0.tar.gz" | sha256sum -c -
+      - name: Build
+        run: WORK="$RUNNER_TEMP/mb-build" sh tools/wimboot/build.sh "$RUNNER_TEMP/wimboot-2.9.0.tar.gz" "$GITHUB_WORKSPACE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-build
+          path: .downloads/native-build/
+          if-no-files-found: error
+
+  release:
+    name: Boot files, app, installer
+    needs: native
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      SIGN: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-build
+          path: .downloads/native-build
+
+      - name: Determine version
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { $env:INPUT_VERSION }
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "bad version '$v'" }
+          "VERSION=$v" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Building $v"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Boot files (GRUB images, pinned inputs)
+        shell: pwsh
+        run: ./tools/build-bootfiles.ps1 -Download -BundleVersion $env:VERSION
+
+      - name: Test, publish, stage
+        shell: pwsh
+        run: ./tools/make-release.ps1 -Version $env:VERSION -StageOnly
+
+      # ---- code signing: enabled by repo variable SIGNPATH_ENABLED=true once SignPath approves the project ----
+      - name: Upload unsigned binaries for signing
+        id: unsigned-binaries
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-binaries
+          path: artifacts/stage/
+      - name: Sign binaries (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: binaries
+          github-artifact-id: ${{ steps.unsigned-binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: artifacts/stage
+
+      - name: Installer, portable zip, checksums
+        shell: pwsh
+        run: ./tools/make-release.ps1 -Version $env:VERSION -InstallerOnly -RepoUrl "https://github.com/$env:GITHUB_REPOSITORY"
+
+      - name: Upload unsigned installer for signing
+        id: unsigned-installer
+        if: env.SIGN == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: artifacts/installer/MultiBoot-USB-Setup-*.exe
+      - name: Sign installer (SignPath)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: artifacts/installer
+      - name: Re-compute checksums after signing
+        if: env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $out = "artifacts/installer"
+          Get-ChildItem $out -File | Where-Object Name -ne "SHA256SUMS.txt" | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name
+          } | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
+
+      - name: GPL corresponding source
+        shell: pwsh
+        run: ./tools/collect-sources.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultiBoot-USB-${{ env.VERSION }}
+          path: |
+            artifacts/installer/
+            artifacts/sources/
+          if-no-files-found: error
+
+      - name: Create draft GitHub release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem artifacts/installer, artifacts/sources -File | ForEach-Object FullName)
+          gh release create $env:GITHUB_REF_NAME @files --draft --title "MultiBoot USB $env:VERSION" --generate-notes

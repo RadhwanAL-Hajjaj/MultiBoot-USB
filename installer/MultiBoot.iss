@@ -2,7 +2,9 @@
 ; Build:  ISCC.exe installer\MultiBoot.iss   (expects the staged build in artifacts\stage, see tools\make-release.ps1)
 
 #define AppName "MultiBoot USB"
-#define AppVersion "1.0.0"
+#ifndef AppVersion
+  #define AppVersion "1.0.0"
+#endif
 #define AppPublisher "MultiBoot-USB contributors"
 #ifndef RepoUrl
   #define RepoUrl "https://github.com"
