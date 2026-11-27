@@ -20,7 +20,7 @@ jobs:
     name: Patched wimboot + WinPE helper (Linux)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install toolchain
         run: |
           sudo apt-get update -qq
@@ -32,7 +32,7 @@ jobs:
           echo "3b83be6d55cf49a4a997189dbbb048024c5232b0d7f8a45fc864b290dc04a4e5  $RUNNER_TEMP/wimboot-2.9.0.tar.gz" | sha256sum -c -
       - name: Build
         run: WORK="$RUNNER_TEMP/mb-build" sh tools/wimboot/build.sh "$RUNNER_TEMP/wimboot-2.9.0.tar.gz" "$GITHUB_WORKSPACE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: native-build
           path: .downloads/native-build/
@@ -47,11 +47,11 @@ jobs:
     env:
       SIGN: ${{ vars.SIGNPATH_ENABLED == 'true' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: native-build
           path: .downloads/native-build
@@ -83,13 +83,13 @@ jobs:
       - name: Upload unsigned binaries for signing
         id: unsigned-binaries
         if: env.SIGN == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unsigned-binaries
           path: artifacts/stage/
       - name: Sign binaries (SignPath)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -107,13 +107,13 @@ jobs:
       - name: Upload unsigned installer for signing
         id: unsigned-installer
         if: env.SIGN == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unsigned-installer
           path: artifacts/installer/MultiBoot-USB-Setup-*.exe
       - name: Sign installer (SignPath)
         if: env.SIGN == 'true'
-        uses: signpath/github-action-submit-signing-request@v1
+        uses: signpath/github-action-submit-signing-request@v2
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -136,7 +136,7 @@ jobs:
         shell: pwsh
         run: ./tools/collect-sources.ps1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MultiBoot-USB-${{ env.VERSION }}
           path: |
