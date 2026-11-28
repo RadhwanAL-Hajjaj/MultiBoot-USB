@@ -101,11 +101,13 @@ public static class GrubConfigGenerator
                     linux (loop)/images/pxeboot/vmlinuz root=live:CDLABEL=$isolabel rd.live.image iso-scan/filename=$isofile quiet
                     initrd (loop)/images/pxeboot/initrd.img
                 elif [ -d (loop)/sysresccd ]; then
-                    # SystemRescue (archiso-based); boots directly from the loop-mounted ISO
-                    linux (loop)/sysresccd/boot/x86_64/vmlinuz archisobasedir=sysresccd img_loop=$isofile earlymodules=loop
+                    # SystemRescue (archiso, same as Arch): find the data partition by label, loop-mount the ISO.
+                    # img_dev + img_loop is what SystemRescue's own loopback.cfg sets; archisolabel alone is not enough.
+                    linux (loop)/sysresccd/boot/x86_64/vmlinuz archisobasedir=sysresccd img_dev=/dev/disk/by-label/{{L}} img_loop=$isofile earlymodules=loop
                     initrd (loop)/sysresccd/boot/x86_64/sysresccd.img
                 elif [ -f (loop)/boot/grub/loopback.cfg ]; then
-                    # The ISO ships its own GRUB loopback config (the author's blessed loop-boot method)
+                    # The ISO ships its own GRUB loopback config (the author's blessed loop-boot method).
+                    # Covers Kaspersky Rescue Disk, Debian, Kali, … — it sets img_dev/img_loop itself.
                     set iso_path="$isofile"
                     export iso_path
                     configfile (loop)/boot/grub/loopback.cfg

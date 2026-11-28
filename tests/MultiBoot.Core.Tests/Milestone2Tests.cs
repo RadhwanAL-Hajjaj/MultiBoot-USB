@@ -358,15 +358,17 @@ public class DynamicGrubConfigTests
     public void SystemRescue_and_generic_fallback_are_emitted()
     {
         var cfg = GrubConfigGenerator.GenerateDynamic();
-        // SystemRescue (password reset: chntpw + Linux chroot) — archiso img_loop boot
+        // SystemRescue (password reset: chntpw + Linux chroot) — archiso, same img_dev+img_loop pattern as Arch.
+        // The QEMU boot test proved its kernel/initramfs load and mount the data partition; archisolabel alone
+        // left airootfs.sfs unfound, so img_dev (by-label) + img_loop is used, matching SystemRescue's loopback.cfg.
         Assert.Contains("[ -d (loop)/sysresccd ]", cfg);
-        Assert.Contains("archisobasedir=sysresccd img_loop=$isofile", cfg);
+        Assert.Contains("archisobasedir=sysresccd img_dev=/dev/disk/by-label/MULTIBOOT img_loop=$isofile", cfg);
+        // Other rescue ISOs that ship their own loopback.cfg (Kaspersky, Debian, Kali, …)
+        Assert.Contains("[ -f (loop)/boot/grub/loopback.cfg ]", cfg);
+        Assert.Contains("configfile (loop)/boot/grub/loopback.cfg", cfg);
         // Generic UEFI fallback: chainload the ISO's own EFI boot manager
         Assert.Contains("chainloader (loop)/efi/boot/bootx64.efi", cfg);
         Assert.Contains("chainloader (loop)/efi/boot/bootia32.efi", cfg);
-        // ISO's own loopback.cfg (Kaspersky, Debian, Kali, …)
-        Assert.Contains("[ -f (loop)/boot/grub/loopback.cfg ]", cfg);
-        Assert.Contains("configfile (loop)/boot/grub/loopback.cfg", cfg);
         // Generic BIOS fallback: Syslinux memdisk
         Assert.Contains("linux16 ($root)/memdisk iso raw", cfg);
         Assert.Contains("initrd16 ($isopart)$isofile", cfg);
