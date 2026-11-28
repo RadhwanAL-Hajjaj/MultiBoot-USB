@@ -243,6 +243,22 @@ public partial class MainWindow : Window
         foreach (var item in IsoList.SelectedItems.Cast<IsoItem>().ToList()) _isos.Remove(item);
     }
 
+    // ---- Help menu ----
+
+    private void Window_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.F1) { Help_Click(sender, e); e.Handled = true; }
+    }
+
+    private void Help_Click(object sender, RoutedEventArgs e) =>
+        AboutDialog.Open("https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB#readme");
+
+    private void ReportProblem_Click(object sender, RoutedEventArgs e) =>
+        AboutDialog.Open("https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/issues");
+
+    private void About_Click(object sender, RoutedEventArgs e) =>
+        new AboutDialog { Owner = this }.ShowDialog();
+
     private void ExportGrub_Click(object sender, RoutedEventArgs e)
     {
         if (_isos.Count == 0) { SetStatus("Add some ISOs first."); return; }

@@ -1,0 +1,32 @@
+<Window x:Class="MultiBoot.App.AboutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About MultiBoot USB" SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="20" Width="460">
+        <TextBlock Text="MultiBoot USB" FontSize="22" FontWeight="SemiBold"/>
+        <TextBlock x:Name="VersionText" Foreground="Gray" Margin="0,2,0,0"/>
+        <TextBlock Margin="0,12,0,0" TextWrapping="Wrap"
+                   Text="Create a USB drive that holds several unmodified Windows and Linux ISOs and boots them from a menu on legacy BIOS and UEFI PCs."/>
+
+        <Border Margin="0,16,0,0" Padding="12" Background="#F3F5FA" CornerRadius="4">
+            <StackPanel>
+                <TextBlock Text="Bundled bootloader components" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBlock x:Name="ComponentsText" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap">
+            <Run Text="Free software under the "/><Hyperlink x:Name="LicenseLink" Click="Link_Click" Tag="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/blob/main/LICENSE">GPL-3.0-or-later</Hyperlink><Run Text="."/>
+            <LineBreak/>
+            <Run Text="Includes GRUB and a modified wimboot; see the "/><Hyperlink Click="Link_Click" Tag="https://github.com/RadhwanAL-Hajjaj/MultiBoot-USB/blob/main/THIRD-PARTY-NOTICES.md">third-party notices</Hyperlink><Run Text="."/>
+        </TextBlock>
+        <TextBlock x:Name="CopyrightText" Foreground="Gray" FontSize="11" Margin="0,10,0,0"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Project website" Width="120" Margin="0,0,8,0" Click="Website_Click"/>
+            <Button Content="Copy details" Width="100" Margin="0,0,8,0" Click="Copy_Click"/>
+            <Button Content="Close" Width="80" IsDefault="True" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
