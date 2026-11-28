@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
 
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Product>MultiBoot USB</Product>
     <Company>MultiBoot-USB contributors</Company>
     <Copyright>Copyright © 2026 MultiBoot-USB contributors. GPL-3.0-or-later.</Copyright>
